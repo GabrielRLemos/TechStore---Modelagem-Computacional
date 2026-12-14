@@ -40,17 +40,17 @@ Então `y = 40`, `z = 80` e `x = 150 − 40 − 80 = 30`. Ou seja: **30 computad
 
 ### Os três tipos de solução
 
-O **posto** é a quantidade de equações que trazem informação independente. Comparando o posto com o número de incógnitas, dá para classificar o sistema. Mudando só a terceira equação do exemplo, aparecem os três casos:
+Nem todo sistema tem exatamente uma resposta. Mudando só a terceira equação do exemplo, aparecem os três casos:
 
-| Caso | 3ª equação | Posto | O que significa |
-|---|---|---:|---|
-| Única | x + 2y + z = 190 | 3 | Há exatamente uma resposta |
-| Infinitas | 3x + 2y + 2z = 330 | 2 | A 3ª repete as outras (é a soma das duas primeiras) |
-| Nenhuma | 3x + 2y + 2z = 350 | 2 | A 3ª contradiz as outras (mesmos coeficientes, total incompatível) |
+| Caso | 3ª equação | O que significa |
+|---|---|---|
+| Única | x + 2y + z = 190 | Há exatamente uma resposta |
+| Infinitas | 3x + 2y + 2z = 330 | A 3ª repete as outras (é a soma das duas primeiras) |
+| Nenhuma | 3x + 2y + 2z = 350 | A 3ª contradiz as outras (mesmos coeficientes, total incompatível) |
 
 No caso de infinitas soluções, sobra um grau de liberdade: das duas primeiras equações sai `x = 30` e `y + z = 120`, e qualquer par `(y, z)` com essa soma funciona.
 
-Na aba **Planejamento** da janela dá para escolher um dos três casos com um clique ou digitar os próprios coeficientes e clicar em **Calcular**. O programa mostra o tipo de solução, a matriz escalonada, o posto e, quando a solução é única, os valores de `x`, `y` e `z` conferidos com o NumPy.
+Na aba **Planejamento** da janela dá para escolher um dos três casos com um clique ou digitar os próprios coeficientes e clicar em **Calcular**. O programa mostra o tipo de solução, a matriz escalonada e, quando a solução é única, os valores de `x`, `y` e `z` conferidos com o NumPy.
 
 ## 3. Determinante e inversa: e se os preços sumirem?
 
@@ -58,24 +58,7 @@ Se conhecemos as vendas (**V**) e os faturamentos (**F**), os preços podem ser 
 
 Aqui, **det(V) = 2750 ≠ 0**, então o sistema tem solução única e recuperamos exatamente os preços originais: **R$ 2.500, R$ 800 e R$ 150**. É o que a aba **Recuperar preços** mostra.
 
-## 4. Espaço nulo: trocas que não mudam o faturamento
-
-Quais mudanças nas quantidades vendidas mantêm o faturamento exatamente igual? Procuramos mudanças `(a, b, c)` tais que:
-
-```
-2500a + 800b + 150c = 0
-```
-
-Esse conjunto de mudanças é o **espaço nulo** (núcleo) da linha de preços. Duas trocas independentes que funcionam:
-
-- **Troca A:** 8 computadores a menos e 25 monitores a mais → −8×2500 + 25×800 = R$ 0
-- **Troca B:** 3 computadores a menos e 50 teclados a mais → −3×2500 + 50×150 = R$ 0
-
-Qualquer combinação dessas duas trocas também mantém o faturamento. É o conteúdo da aba **Mesmo faturamento**.
-
-> Manter o faturamento não significa manter o lucro nem a demanda: os custos e o interesse dos clientes por cada produto são diferentes. O espaço nulo mostra o que a matemática permite, não o que a empresa deve fazer.
-
-## 5. Arredondamento e pivoteamento
+## 4. Arredondamento e pivoteamento
 
 O computador guarda números com precisão limitada, e isso pode quebrar a eliminação de Gauss se as equações forem usadas na ordem errada. Exemplo clássico:
 
@@ -106,8 +89,7 @@ Por isso a função `resolver` do programa sempre escolhe, a cada coluna, a linh
 - **Faturamento:** tabela de vendas e faturamento por filial, com gráfico de barras.
 - **Planejamento:** escolha um dos três casos de sistema linear ou digite seus números e clique em **Calcular**.
 - **Recuperar preços:** mostra o determinante da matriz de vendas e os preços recuperados.
-- **Mesmo faturamento:** as trocas do espaço nulo que não alteram o faturamento.
 
 ### Por dentro
 
-A função `resolver` é o núcleo do programa: ela recebe a matriz aumentada do sistema, faz a eliminação de Gauss com pivoteamento parcial, conta o posto, identifica o tipo de solução (única, infinitas ou nenhuma) e, quando a solução é única, calcula `x`, `y` e `z` de baixo para cima, por substituição regressiva. Os dados do problema (filiais, vendas, preços e os três casos) ficam em constantes no topo do arquivo, e a interface é montada com Tkinter/ttk.
+A função `resolver` é o núcleo do programa: ela recebe a matriz aumentada do sistema, faz a eliminação de Gauss com pivoteamento parcial, identifica o tipo de solução (única, infinitas ou nenhuma) e, quando a solução é única, calcula `x`, `y` e `z` de baixo para cima, por substituição regressiva. Os dados do problema (filiais, vendas, preços e os três casos) ficam em constantes no topo do arquivo, e a interface é montada com Tkinter/ttk.
