@@ -9,7 +9,7 @@ PRECOS = [2500, 800, 150]
 
 
 def escalonar(A, b, pivotear=True):
-    """Eliminação de Gauss. Devolve a matriz aumentada escalonada e as colunas com pivô."""
+    """Eliminação de Gauss. Devolve a matriz escalonada e as colunas com pivô."""
     M = [[float(v) for v in linha] + [float(t)] for linha, t in zip(A, b)]
     linhas, colunas = len(M), len(M[0]) - 1
     pivos, r = [], 0
@@ -33,26 +33,26 @@ def escalonar(A, b, pivotear=True):
 
 
 def resolver(A, b, pivotear=True):
-    """Classifica o sistema pelo posto e, se a solução for única, calcula x."""
+    """Classifica o sistema pelas linhas escalonadas e, se a solução for única, calcula x."""
     M, pivos = escalonar(A, b, pivotear)
-    n, posto = len(A[0]), len(pivos)
-    if any(abs(linha[-1]) > TOL for linha in M[posto:]):
-        return "inconsistente (sem solução)", None, posto
-    if posto < n:
-        return "possível e indeterminado (infinitas soluções)", None, posto
+    n, uteis = len(A[0]), len(pivos)
+    if any(abs(linha[-1]) > TOL for linha in M[uteis:]):
+        return "inconsistente (sem solução)", None
+    if uteis < n:
+        return "possível e indeterminado (infinitas soluções)", None
     x = [0.0] * n
     for i in range(n - 1, -1, -1):  # substituição regressiva
         soma = sum(M[i][j] * x[j] for j in range(i + 1, n))
         x[i] = (M[i][-1] - soma) / M[i][i]
-    return "possível e determinado (solução única)", x, posto
+    return "possível e determinado (solução única)", x
 
 
 def mostrar(titulo, A, b):
-    tipo, x, posto = resolver(A, b)
+    tipo, x = resolver(A, b)
     print(f"\n--- {titulo} ---")
     for linha, t in zip(A, b):
         print("  ", linha, "=", t)
-    print(f"Posto de A: {posto} | Sistema {tipo}")
+    print(f"Sistema {tipo}")
     if x:
         for nome, valor in zip(PRODUTOS, x):
             print(f"  {nome}: {valor:.2f}")
@@ -77,7 +77,7 @@ def main():
     mostrar("Preços desconhecidos", VENDAS, faturamento)
 
     print("\n=== 4. Comparação com o NumPy ===")
-    _, x, _ = resolver(VENDAS, faturamento)
+    _, x = resolver(VENDAS, faturamento)
     x_np = np.linalg.solve(VENDAS, faturamento)
     print("  Nosso: ", x)
     print("  NumPy: ", x_np.tolist())

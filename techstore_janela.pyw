@@ -15,7 +15,7 @@ CASOS = {
 
 
 def resolver(aumentada):
-    """Gauss com pivoteamento parcial. Devolve tipo, solução, posto e matriz escalonada."""
+    """Gauss com pivoteamento parcial. Devolve tipo, solução e matriz escalonada."""
     M = [[float(v) for v in linha] for linha in aumentada]
     r = 0
     for c in range(3):
@@ -30,13 +30,13 @@ def resolver(aumentada):
             M[i] = [a - f * q for a, q in zip(M[i], M[r])]
         r += 1
     if any(abs(linha[3]) > TOL for linha in M[r:]):
-        return "Sem solução (sistema inconsistente)", None, r, M
+        return "Sem solução (sistema inconsistente)", None, M
     if r < 3:
-        return "Infinitas soluções", None, r, M
+        return "Infinitas soluções", None, M
     x = [0.0] * 3
     for i in (2, 1, 0):
         x[i] = (M[i][3] - sum(M[i][j] * x[j] for j in range(i + 1, 3))) / M[i][i]
-    return "Solução única", x, r, M
+    return "Solução única", x, M
 
 
 def tabela(pai, colunas, linhas):
@@ -104,10 +104,9 @@ def calcular():
     except ValueError:
         messagebox.showerror("Erro", "Preencha todos os campos com números.")
         return
-    tipo, x, posto, M = resolver(dados)
+    tipo, x, M = resolver(dados)
     texto = "Matriz escalonada:\n" + "\n".join(
         "  ".join(f"{v + 0:8.2f}" for v in l[:3]) + f"  | {l[3]:8.2f}" for l in M)
-    texto += f"\n\nPosto da matriz de coeficientes: {posto}"
     cor = "#b02a2a" if x is None else "#1b7a3a"
     if x:
         tipo += f":  x = {x[0]:.2f}   y = {x[1]:.2f}   z = {x[2]:.2f}"
@@ -134,16 +133,10 @@ carregar("Solução única")
 
 # Aba 3: preços recuperados
 aba = nova_aba("Recuperar preços")
-_, precos, _, _ = resolver([[*v, t] for v, t in zip(VENDAS, totais)])
+_, precos, _ = resolver([[*v, t] for v, t in zip(VENDAS, totais)])
 ttk.Label(aba, text=f"det(vendas) = {np.linalg.det(VENDAS):.0f}, diferente de zero: "
                     "a matriz é invertível.").pack(pady=8)
 tabela(aba, ["Produto", "Preço recuperado"],
        [[n, f"R$ {p:.2f}"] for n, p in zip(["Computador", "Monitor", "Teclado"], precos)])
-
-# Aba 4: espaço nulo
-aba = nova_aba("Mesmo faturamento")
-ttk.Label(aba, text="Trocas que não mudam o faturamento (espaço nulo)").pack(pady=8)
-tabela(aba, ["Troca", "Computadores", "Monitores", "Teclados", "Efeito"],
-       [["A", -8, "+25", 0, "R$ 0"], ["B", -3, 0, "+50", "R$ 0"]])
 
 janela.mainloop()
